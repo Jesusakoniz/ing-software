@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IDS — Felipe</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --g: #00ff41;
+    --gd: #00aa2a;
+    --gdd: #003b0e;
+    --bg: #050905;
+    --text: #c8ffc8;
+    --dim: #4a7a4a;
+    --amber: #ffb300;
+    --red: #ff4040;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    overflow-x: hidden;
+  }
+
+  /* scanlines */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.08) 3px, rgba(0,0,0,0.08) 4px);
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  a { color: inherit; text-decoration: none; }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--gdd);
+    padding: 2rem;
+  }
+
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    max-width: 700px;
+  }
+
+  .binary-top {
+    font-family: 'VT323', monospace;
+    font-size: 0.9rem;
+    color: var(--dim);
+    letter-spacing: 3px;
+    margin-bottom: 1.2rem;
+  }
+
+  h1 {
+    font-family: 'VT323', monospace;
+    font-size: clamp(2.5rem, 8vw, 6rem);
+    color: var(--g);
+    text-shadow: 0 0 16px rgba(0,255,65,0.4);
+    line-height: 1;
+    animation: glitch 8s infinite;
+  }
+
+  @keyframes glitch {
+    0%,88%,100% { transform: none; filter: none; }
+    89% { transform: translateX(-3px); filter: hue-rotate(90deg); }
+    90% { transform: translateX(3px); filter: none; }
+    91% { transform: none; }
+  }
+
+  .hero-sub {
+    margin-top: 0.8rem;
+    font-size: 0.85rem;
+    color: var(--dim);
+    letter-spacing: 4px;
+  }
+
+  .cursor {
+    display: inline-block;
+    width: 8px;
+    height: 1em;
+    background: var(--g);
+    vertical-align: bottom;
+    animation: blink 1s step-end infinite;
+  }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  .scroll-down {
+    position: absolute;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--dim);
+    font-size: 0.7rem;
+    letter-spacing: 4px;
+    z-index: 1;
+    animation: bob 2s ease-in-out infinite;
+  }
+
+  @keyframes bob { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(6px)} }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem; }
+
+  section { padding: 4rem 0; border-bottom: 1px solid var(--gdd); }
+
+  .tag {
+    font-size: 0.7rem;
+    color: var(--dim);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 0.3rem;
+  }
+  .tag::before { content: '> '; }
+
+  h2 {
+    font-family: 'VT323', monospace;
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    color: var(--g);
+    margin-bottom: 1.5rem;
+    text-shadow: 0 0 8px rgba(0,255,65,0.2);
+  }
+
+  /* ── QUÉ ES ── */
+  .desc {
+    font-size: 0.95rem;
+    line-height: 1.9;
+    color: var(--text);
+    max-width: 680px;
+    border-left: 2px solid var(--gdd);
+    padding-left: 1.2rem;
+  }
+
+  .desc + .desc { margin-top: 1rem; }
+
+  em { color: var(--g); font-style: normal; }
+
+  /* ── SPLIT ── */
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+  }
+
+  @media(max-width:720px){
+    .split { grid-template-columns: 1fr; gap: 3rem; }
+  }
+
+  /* ── TERMINAL ── */
+  .terminal {
+    background: #020a02;
+    border: 1px solid var(--gdd);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .t-bar {
+    background: #0d180d;
+    padding: 0.4rem 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-bottom: 1px solid var(--gdd);
+  }
+
+  .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .dot.r { background: var(--red); }
+  .dot.a { background: var(--amber); }
+  .dot.g { background: var(--g); }
+
+  .t-name { font-size: 0.65rem; color: var(--dim); margin-left: 6px; letter-spacing: 2px; }
+
+  .t-body {
+    padding: 1rem 1.2rem;
+    min-height: 240px;
+    font-size: 0.82rem;
+    line-height: 1.75;
+  }
+
+  #ttext { color: var(--gd); white-space: pre-wrap; }
+  .prompt { color: var(--g); }
+
+  /* ── ESCUELAS ── */
+  .schools { display: flex; flex-direction: column; gap: 0.6rem; }
+
+  .school {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.7rem 1rem;
+    border: 1px solid var(--gdd);
+    border-radius: 3px;
+    transition: border-color 0.2s, background 0.2s;
+    color: var(--text);
+  }
+
+  .school:hover {
+    border-color: var(--g);
+    background: rgba(0,255,65,0.04);
+    color: var(--g);
+  }
+
+  .school-code {
+    font-family: 'VT323', monospace;
+    font-size: 1.1rem;
+    color: var(--g);
+    min-width: 90px;
+  }
+
+  .school-info { font-size: 0.72rem; color: var(--dim); line-height: 1.4; }
+  .school:hover .school-info { color: var(--gd); }
+
+  .school-arrow { margin-left: auto; color: var(--dim); }
+  .school:hover .school-arrow { color: var(--g); }
+
+  /* ── POR QUÉ ── */
+  #porque .desc { max-width: 100%; }
+
+  /* ── TECH ── */
+  .tech-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1rem;
+  }
+
+  .tech-pill {
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--gdd);
+    border-radius: 2px;
+    font-size: 0.8rem;
+    color: var(--text);
+    transition: all 0.2s;
+    cursor: default;
+  }
+
+  .tech-pill:hover {
+    border-color: var(--g);
+    color: var(--g);
+    background: rgba(0,255,65,0.05);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 3rem 1.5rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .footer-copy { font-size: 0.8rem; color: var(--dim); letter-spacing: 2px; }
+  .footer-copy span { color: var(--gd); }
+
+  .footer-bin { font-family: 'VT323', monospace; font-size: 0.8rem; color: #1a2e1a; letter-spacing: 2px; }
+
+  /* reveal */
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.5s, transform 0.5s; }
+  .reveal.in { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="matrix"></canvas>
+  <div class="hero-inner">
+    <div class="binary-top" id="bin">01001001 01000100 01010011</div>
+    <h1>ING. DESARROLLO<br>DE SOFTWARE</h1>
+    <p class="hero-sub">[ iniciando sistema ] <span class="cursor"></span></p>
+  </div>
+  <div class="scroll-down">▼ scroll</div>
+</section>
+
+<!-- QUÉ ES -->
+<section id="que-es">
+  <div class="container reveal">
+    <p class="tag">definición</p>
+    <h2>¿Qué es?</h2>
+    <p class="desc">
+      Es una carrera orientada al desarrollo de software que usamos en nuestra vida diaria.
+      Buscamos optimizar nuestro trabajo — <em>pero no solo eso, sino cambiar tu forma de ver el mundo.</em>
+    </p>
+    <p class="desc" style="margin-top:1rem; border-left-color: var(--amber);">
+      Enfoque estructurado, trabajo multidisciplinario. Más que código: una nueva forma de pensar y resolver problemas.
+    </p>
+  </div>
+</section>
+
+<!-- CARACTERÍSTICAS + ESCUELAS -->
+<section id="main-split">
+  <div class="container split">
+
+    <!-- terminal -->
+    <div class="reveal">
+      <p class="tag">características</p>
+      <h2>El sistema</h2>
+      <div class="terminal">
+        <div class="t-bar">
+          <div class="dot r"></div>
+          <div class="dot a"></div>
+          <div class="dot g"></div>
+          <span class="t-name">ids@sistema:~$</span>
+        </div>
+        <div class="t-body">
+          <span class="prompt">$ cat caracteristicas.txt</span><br><br>
+          <span id="ttext"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- escuelas -->
+    <div class="reveal">
+      <p class="tag">donde estudiar</p>
+      <h2>Escuelas</h2>
+      <div class="schools">
+
+        <a class="school" href="https://www.utzmg.edu.mx" target="_blank" rel="noopener">
+          <span class="school-code">UTZMG</span>
+          <span class="school-info">Univ. Tecnológica de la Zona Metropolitana del Golfo de México</span>
+          <span class="school-arrow">→</span>
+        </a>
+
+        <a class="school" href="https://www.itta.edu.mx" target="_blank" rel="noopener">
+          <span class="school-code">ITTA</span>
+          <span class="school-info">Instituto Tecnológico de las Américas</span>
+          <span class="school-arrow">→</span>
+        </a>
+
+        <a class="school" href="https://cutlajomulco.udg.mx" target="_blank" rel="noopener">
+          <span class="school-code">CUTlajo</span>
+          <span class="school-info">Centro Universitario de Tlajomulco — UdeG</span>
+          <span class="school-arrow">→</span>
+        </a>
+
+        <a class="school" href="https://dcc.cucei.udg.mx" target="_blank" rel="noopener">
+          <span class="school-code">CUCEI</span>
+          <span class="school-info">Centro Univ. de Ciencias Exactas e Ingenierías — UdeG, Guadalajara</span>
+          <span class="school-arrow">→</span>
+        </a>
+
+        <a class="school" href="https://www.uteg.edu.mx" target="_blank" rel="noopener">
+          <span class="school-code">UTEG</span>
+          <span class="school-info">Univ. Tecnológica de Guadalajara — campus Tlajomulco</span>
+          <span class="school-arrow">→</span>
+        </a>
+
+        <a class="school" href="https://www.utj.edu.mx" target="_blank" rel="noopener">
+          <span class="school-code">UTJ</span>
+          <span class="school-info">Univ. Tecnológica de Jalisco — Tlajomulco de Zúñiga</span>
+          <span class="school-arrow">→</span>
+        </a>
+
+        <a class="school" href="https://www.tecnm.mx" target="_blank" rel="noopener">
+          <span class="school-code">TecNM</span>
+          <span class="school-info">Tecnológico Nacional de México — red nacional</span>
+          <span class="school-arrow">→</span>
+        </a>
+
+        <a class="school" href="https://www.uag.mx" target="_blank" rel="noopener">
+          <span class="school-code">UAG</span>
+          <span class="school-info">Univ. Autónoma de Guadalajara — Guadalajara</span>
+          <span class="school-arrow">→</span>
+        </a>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- POR QUÉ -->
+<section id="porque">
+  <div class="container reveal">
+    <p class="tag">motivación</p>
+    <h2>¿Por qué la elegí?</h2>
+    <p class="desc">
+      La elegí porque me encantaría hacer algo en mi vida relacionado con código —
+      una disciplina que me gusta demasiado.
+    </p>
+    <p class="desc" style="margin-top:1rem;">
+      He hecho algunas cosas y me encantaría <em>ayudar en el desarrollo y evolución tecnológica.</em>
+      El código no es solo trabajo: es hablar con el futuro.
+    </p>
+  </div>
+</section>
+
+<!-- TECNOLOGÍAS -->
+<section id="tech">
+  <div class="container reveal">
+    <p class="tag">stack</p>
+    <h2>Tecnologías</h2>
+    <p style="font-size:0.8rem; color:var(--dim); margin-bottom:0.5rem;">Lo que uso y conozco hasta ahora</p>
+    <div class="tech-grid">
+      <div class="tech-pill">Git</div>
+      <div class="tech-pill">VS Code</div>
+      <div class="tech-pill">Node.js</div>
+      <div class="tech-pill">Haxe</div>
+      <div class="tech-pill">Python</div>
+      <div class="tech-pill">VSCodium</div>
+      <div class="tech-pill">GitHub</div>
+      <div class="tech-pill">GitLab</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-copy">© 2026 — <span>Felipe de Jesús Camacho Barrera</span></div>
+  <div class="footer-bin">01000110 01000101 01001100 01001001 01010000 01000101</div>
+</footer>
+
+<script>
+// Matrix
+const cv = document.getElementById('matrix');
+const cx = cv.getContext('2d');
+const chars = '01アカサタナハマヤラワ';
+const fs = 14;
+let drops = [];
+
+function resize() {
+  cv.width = cv.parentElement.offsetWidth;
+  cv.height = cv.parentElement.offsetHeight;
+  drops = Array(Math.floor(cv.width / fs)).fill(1);
+}
+resize();
+window.addEventListener('resize', resize);
+
+setInterval(() => {
+  cx.fillStyle = 'rgba(5,9,5,0.06)';
+  cx.fillRect(0, 0, cv.width, cv.height);
+  drops.forEach((y, i) => {
+    const c = chars[Math.floor(Math.random() * chars.length)];
+    const b = Math.random();
+    cx.fillStyle = b > 0.97 ? '#fff' : b > 0.7 ? '#00ff41' : '#006622';
+    cx.font = fs + 'px Share Tech Mono';
+    cx.fillText(c, i * fs, y * fs);
+    if (y * fs > cv.height && Math.random() > 0.975) drops[i] = 0;
+    drops[i]++;
+  });
+}, 45);
+
+// Binary scramble
+const binEl = document.getElementById('bin');
+const binMsg = '01001001 01000100 01010011';
+function scramble() {
+  let n = 0;
+  const iv = setInterval(() => {
+    binEl.textContent = binMsg.split('').map((c, i) =>
+      c === ' ' ? ' ' : n > i * 0.4 ? c : Math.round(Math.random())
+    ).join('');
+    n += 4;
+    if (n > binMsg.length * 0.4 + 15) {
+      clearInterval(iv);
+      binEl.textContent = binMsg;
+      setTimeout(scramble, 6000);
+    }
+  }, 40);
+}
+scramble();
+
+// Terminal typing
+const lines = [
+  '> Enfoque estructurado',
+  '> Orientado a la calidad',
+  '> Trabajo multidisciplinario',
+  '',
+  '> No solo código —',
+  '> Cambia tu forma de ver el mundo',
+  '',
+  '> Módulos activos:',
+  '  análisis de sistemas    [OK]',
+  '  diseño de software      [OK]',
+  '  bases de datos          [OK]',
+  '  redes y seguridad       [OK]',
+  '  inteligencia artificial [OK]',
+  '',
+  '> Sistema listo.',
+];
+
+const tel = document.getElementById('ttext');
+let li = 0, ci = 0, out = '';
+
+function type() {
+  if (li >= lines.length) {
+    setTimeout(() => { out = ''; tel.textContent = ''; li = 0; ci = 0; type(); }, 2500);
+    return;
+  }
+  const line = lines[li];
+  if (ci <= line.length) {
+    const partial = li === 0 ? '' : out.split('\n').slice(0, li).join('\n') + '\n';
+    tel.textContent = partial + line.slice(0, ci);
+    ci++;
+    setTimeout(type, ci === 1 ? 150 : 50);
+  } else {
+    out = (li === 0 ? '' : out + '\n') + line;
+    li++; ci = 0;
+    setTimeout(type, 180);
+  }
+}
+setTimeout(type, 800);
+
+// Scroll reveal
+const obs = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
